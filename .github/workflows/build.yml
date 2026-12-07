@@ -1,4 +1,4 @@
-name: Build IPA
+﻿name: Build IPA
 on: [push, workflow_dispatch]
 
 # A newer push makes the older build pointless.
@@ -8,7 +8,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-latest
+    # shortcut: Intel runner because arm64 macOS queues were stalling (Dec 2026); switch back to macos-latest when they recover.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       # Prebuilt release instead of brew, which spends minutes updating itself first.
