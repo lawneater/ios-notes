@@ -1,14 +1,24 @@
 name: Build IPA
 on: [push, workflow_dispatch]
 
+# A newer push makes the older build pointless.
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: brew install xcodegen && xcodegen generate
+      # Prebuilt release instead of brew, which spends minutes updating itself first.
+      - name: Generate Xcode project
+        run: |
+          curl -fsSL https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip -o "$RUNNER_TEMP/xcodegen.zip"
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
       - name: Build unsigned app
-        run: xcodebuild -project Notes.xcodeproj -target Notes -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+        run: xcodebuild -quiet -project Notes.xcodeproj -target Notes -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
       - name: Package IPA
         run: |
           mkdir Payload
