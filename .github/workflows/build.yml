@@ -1,0 +1,20 @@
+name: Build IPA
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - name: Build unsigned app
+        run: xcodebuild -project Notes.xcodeproj -target Notes -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+      - name: Package IPA
+        run: |
+          mkdir Payload
+          cp -R build/Release-iphoneos/Notes.app Payload/
+          zip -qr Notes.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Notes-ipa
+          path: Notes.ipa

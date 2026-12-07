@@ -1,0 +1,5 @@
+Notes.xcodeproj/
+Sources/Info.plist
+build/
+Payload/
+*.ipa
